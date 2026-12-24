@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeetingScribe｜把會議變成文字的 Mac app</title>
+<meta name="description" content="在你的 Mac 上錄會議，轉成繁體中文逐字稿，分出是誰在講話。錄音和轉錄都在自己的電腦裡做。">
+<meta property="og:image" content="https://mpragnarok.github.io/MeetingScribe-site/img/poster.jpg">
+<meta property="og:title" content="MeetingScribe">
+<meta property="og:description" content="把會議，變成文字。錄音和轉錄都留在你的 Mac。">
+<link rel="icon" href="img/icon.svg">
+<style>
+:root{--blue:#0A84FF;--black:#000;--paper:#F2F2F4;--ink:#0B0B0C;--soft:#55565C;--purple:#7A5AD6;--green:#23854A;--red:#E0261B;--deep:#0062CC;--pad:clamp(20px,5vw,80px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.75 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:600;line-height:1.2;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(46px,6.6vw,104px);line-height:1.12}
+h2{font-size:clamp(32px,4.2vw,60px)}
+a{color:inherit}
+:focus-visible{outline:4px solid #000;outline-offset:4px;border-radius:12px}
+.wrap{max-width:1360px;margin:0 auto;padding-inline:var(--pad)}
+/* 開頭 */
+.hero{background:var(--blue);color:#000}
+.hero .wrap{min-height:100svh;display:grid;grid-template-rows:auto 1fr;padding-block:28px 56px}
+.brand{display:flex;align-items:center;gap:12px;font:600 20px/1 system-ui,sans-serif}
+.brand img{width:44px;height:44px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,88px);align-items:center}
+.hero h1{color:#fff}
+.hero .lead{max-width:24em;margin-top:28px;font-size:21px}
+.go{display:inline-block;margin-top:32px;padding:14px 28px;border-radius:99px;background:#000;color:#fff;text-decoration:none;font-weight:600}
+.go:hover{background:#26262a}
+.stage{position:relative;background:#000;border-radius:36px;height:520px;overflow:hidden}
+.bar{position:absolute;left:0;top:0;border-radius:99px;background:#F2F2F4;transform-origin:center;transition:width .55s cubic-bezier(.5,0,.75,0),height .55s cubic-bezier(.5,0,.75,0),transform .55s cubic-bezier(.5,0,.75,0),background .3s .3s;transition-delay:calc(var(--i)*.16s)}
+.line{position:absolute;left:0;top:0;display:flex;align-items:center;height:52px;padding-inline:24px;color:#fff;font-weight:600;font-size:18px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.down .line{opacity:1;transition:opacity .3s calc(.55s + var(--i)*.16s)}
+.rec{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;border:0;border-radius:99px;background:#2b2b2f;color:#fff;font:600 18px/1 inherit;font-family:inherit;padding:15px 26px;cursor:pointer;white-space:nowrap}
+.rec i{width:18px;height:18px;border-radius:50%;background:#FF3B30}
+.down .rec i{border-radius:4px;background:#F2F2F4}
+.rec:hover{background:#3b3b40}.rec:focus-visible{outline-color:#fff}
+.still .bar{transition:none}
+/* 影片 */
+.film{background:#000;color:#fff;padding-block:clamp(64px,9vw,128px)}
+.film video{display:block;width:100%;margin-top:40px;border-radius:20px;background:#000;aspect-ratio:16/9}
+section{scroll-margin-top:0}
+.sec{padding-block:clamp(72px,10vw,144px)}
+.sec p.lead{max-width:34em;margin-top:20px;color:var(--soft);font-size:20px}
+.shot{display:block;width:100%;height:auto;margin-top:48px;border-radius:20px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:48px}
+.facts h3{font-size:24px;font-weight:600}.facts p{color:var(--soft);margin-top:8px;max-width:22em}
+kbd{font:600 .9em system-ui;padding:.1em .45em;border-radius:7px;background:#dfe0e5;color:var(--ink);white-space:nowrap}
+/* 留下與送出 */
+.where{background:#fff}
+.lap{display:grid;grid-template-columns:3fr 2fr;gap:clamp(24px,4vw,64px);margin-top:48px;align-items:stretch}
+.mac{background:#000;color:#fff;border-radius:32px;padding:clamp(28px,4vw,56px)}
+.out{padding:clamp(28px,4vw,56px) 0}
+.lap h3{font-size:28px;font-weight:600;margin-bottom:24px}
+.lap ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.mac li{width:fit-content;max-width:100%;padding:10px 24px;border-radius:28px;background:var(--deep);font-weight:600}
+.mac li:nth-child(2){background:var(--purple)}.mac li:nth-child(3){background:var(--green)}
+.out p{color:var(--soft)}.out p+p{margin-top:16px}
+.need dl{display:grid;grid-template-columns:auto 1fr;gap:14px 40px;margin:40px 0 0;font-size:20px}
+.need dt{font-weight:600}.need dd{margin:0;color:var(--soft)}
+.end{background:var(--blue);color:#000;padding-block:clamp(64px,8vw,112px)}
+.end h2{color:#fff}.end p{margin-top:20px;font-size:20px;max-width:30em}
+@media(max-width:900px){.split,.lap,.facts{grid-template-columns:1fr}.split{align-content:center;padding-top:40px}.stage{height:460px;border-radius:28px}.line{font-size:15px;height:44px;padding-inline:18px}.need dl{grid-template-columns:1fr;gap:4px}.need dd{margin-bottom:16px}.out{padding-top:0}.hero .lead{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="brand"><img src="img/icon.svg" alt="">MeetingScribe</div>
+  <div class="split">
+    <div>
+      <h1>把會議，<br>變成文字。</h1>
+      <p class="lead">在你的 Mac 上錄會議，轉成繁體中文逐字稿，還分得出是誰在講話。</p>
+      <a class="go" href="#film">看 45 秒影片</a>
+    </div>
+    <div class="stage still" id="stage">
+      <button class="rec" id="rec" type="button" aria-pressed="false"><i></i><span>按一下，開始錄</span></button>
+    </div>
+  </div>
+</div></header>
+<main>
+<section class="film" id="film"><div class="wrap">
+  <h2>會開完，話不會散掉</h2>
+  <video controls playsinline preload="metadata" poster="img/poster.jpg" src="media/meetingscribe.mp4" aria-label="MeetingScribe 45 秒介紹影片，有音樂，沒有旁白"></video>
+</div></section>
+<section class="sec"><div class="wrap">
+  <h2>誰說了什麼，一行一行看</h2>
+  <p class="lead">每一句都有時間和講者。點時間，就從那一句開始播。點名字，就能改成對的人。</p>
+  <img class="shot" src="img/transcript.png" width="1190" height="840" alt="MeetingScribe 的逐字稿畫面，內容是示範用的假會議" loading="lazy">
+  <div class="facts">
+    <div><h3>寫會議記錄</h3><p>按一下，把決議和待辦事項整理出來。用的是你自己的 Claude 或 Codex。</p></div>
+    <div><h3>查過去的會議</h3><p>開會中按 <kbd>⌃⇧⌘M</kbd>，打幾個字，就找到當時怎麼說的。</p></div>
+    <div><h3>複製逐字稿</h3><p>整份複製，貼到你平常寫東西的地方。</p></div>
+  </div>
+</div></section>
+<section class="sec where"><div class="wrap">
+  <h2>哪些留在 Mac，哪些會送出去</h2>
+  <div class="lap">
+    <div class="mac"><h3>在你的 Mac 上做</h3><ul><li>錄音</li><li>轉成逐字稿、分出講者</li><li>查過去的會議</li></ul></div>
+    <div class="out"><h3>會送出去的</h3><p>你按「寫會議記錄」，或打開自動寫會議記錄時，逐字稿會送給你選的 Claude 或 Codex。</p><p>用「找相關會議和卡片」時，也會送資料給 Claude。</p><p>這些功能不用，也能錄音和轉錄。</p></div>
+  </div>
+</div></section>
+<section class="sec need"><div class="wrap">
+  <h2>你的 Mac 要符合</h2>
+  <dl><dt>電腦</dt><dd>蘋果晶片的 Mac（M1 以後）</dd><dt>系統</dt><dd>macOS 14.2 或更新</dd><dt>硬碟</dt><dd>空出約 2.5 GB，放轉錄用的模型</dd><dt>網路</dt><dd>第一次要連網下載模型</dd></dl>
+</div></section>
+<section class="end"><div class="wrap"><h2>現在是小範圍試用</h2><p>還沒有公開下載。想試用，請找給你這個網址的人拿安裝檔。</p></div></section>
+</main>
+<script>
+const stage=document.getElementById('stage'),rec=document.getElementById('rec'),
+  H=[150,270,380,230,120],L=[['第一件事，新版流程可以上了嗎？','#0062CC'],['我測過了，登入那段還是會卡住。','#7A5AD6'],['我也遇到，換手機的時候才會。','#23854A'],['那先不上，你們週五前回報。','#0062CC'],['可以。','#7A5AD6']];
+let down=false;
+const bars=H.map((h,i)=>{const b=document.createElement('div');b.className='bar';b.setAttribute('aria-hidden','true');b.style.setProperty('--i',i);const l=document.createElement('div');l.className='line';l.textContent=L[i][0];l.style.setProperty('--i',i);stage.append(b,l);return{b,l,h}});
+function place(){const W=stage.clientWidth,small=W<520,th=small?44:52,gap=small?58:70,top=small?48:40,x0=small?20:Math.max(28,(W-430)/2);
+  bars.forEach(({b,l,h},i)=>{const y=top+i*gap;l.style.transform=`translate(${x0}px,${y}px)`;
+    if(down){const w=l.offsetWidth;b.style.width=th+'px';b.style.height=w+'px';b.style.background=L[i][1];b.style.transform=`translate(${x0+w/2-th/2}px,${y+th/2-w/2}px) rotate(90deg)`}
+    else{const w=small?36:46,s=small?.62:.78,hh=h*s;b.style.width=w+'px';b.style.height=hh+'px';b.style.background='#F2F2F4';b.style.transform=`translate(${W/2+(i-2)*w*1.65-w/2}px,${(small?200:225)-hh/2}px)`}})}
+rec.onclick=()=>{down=!down;stage.classList.toggle('down',down);rec.setAttribute('aria-pressed',down);rec.lastElementChild.textContent=down?'再錄一次':'按一下，開始錄';place()};
+place();requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('still')));addEventListener('resize',place);
+</script>
+</body></html>
